@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game Merawat Hewan Peliharaan</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            background-color: #f0f8ff;
+            margin: 0;
+            padding: 20px;
+        }
+        h1 {
+            color: #333;
+        }
+        .pet {
+            width: 200px;
+            height: 200px;
+            margin: 20px auto;
+            background-color: #ffebcd;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 50px;
+            transition: all 0.3s;
+        }
+        .pet.sad { background-color: #dcdcdc; }
+        .pet.happy { background-color: #ffd700; }
+        .pet.sick { background-color: #ff6347; }
+        .stats {
+            margin: 20px 0;
+        }
+        .stats div {
+            margin: 10px;
+        }
+        button {
+            margin: 10px;
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        .message {
+            margin-top: 20px;
+            font-weight: bold;
+            color: #d32f2f;
+        }
+    </style>
+</head>
+<body>
+    <h1>Game Merawat Hewan Peliharaan</h1>
+    <div class="pet" id="pet">🐱</div>
+    <div class="stats">
+        <div>Kesehatan: <span id="health">100</span>/100</div>
+        <div>Kebahagiaan: <span id="happiness">100</span>/100</div>
+        <div>Energi: <span id="energy">100</span>/100</div>
+    </div>
+    <button onclick="feed()">Beri Makan</button>
+    <button onclick="drink()">Beri Minum</button>
+    <button onclick="play()">Bermain</button>
+    <button onclick="sleep()">Tidur</button>
+    <button onclick="reset()">Reset Game</button>
+    <div class="message" id="message"></div>
+
+    <script>
+        let health = 100;
+        let happiness = 100;
+        let energy = 100;
+        const pet = document.getElementById('pet');
+        const message = document.getElementById('message');
+
+        // Load status dari localStorage
+        function loadGame() {
+            health = parseInt(localStorage.getItem('health')) || 100;
+            happiness = parseInt(localStorage.getItem('happiness')) || 100;
+            energy = parseInt(localStorage.getItem('energy')) || 100;
+            updateDisplay();
+        }
+
+        // Simpan status ke localStorage
+        function saveGame() {
+            localStorage.setItem('health', health);
+            localStorage.setItem('happiness', happiness);
+            localStorage.setItem('energy', energy);
+        }
+
+        // Update tampilan dan status hewan
+        function updateDisplay() {
+            document.getElementById('health').textContent = health;
+            document.getElementById('happiness').textContent = happiness;
+            document.getElementById('energy').textContent = energy;
+            pet.className = 'pet';
+            if (health < 50 || happiness < 50) pet.classList.add('sad');
+            if (happiness > 80) pet.classList.add('happy');
+            if (health < 20) pet.classList.add('sick');
+            message.textContent = '';
+            if (health <= 0) message.textContent = 'Hewan Anda meninggal! Reset game.';
+        }
+
+        // Fungsi aksi
+        function feed() {
+            if (health < 100) health += 10;
+            if (health > 100) health = 100;
+            energy -= 5;
+            saveGame();
+            updateDisplay();
+        }
+
+        function drink() {
+            if (health < 100) health += 5;
+            if (health > 100) health = 100;
+            energy -= 2;
+            saveGame();
+            updateDisplay();
+        }
+
+        function play() {
+            if (energy > 10) {
+                happiness += 15;
+                if (happiness > 100) happiness = 100;
+                energy -= 10;
+            } else {
+                message.textContent = 'Energi terlalu rendah untuk bermain!';
+            }
+            saveGame();
+            updateDisplay();
+        }
+
+        function sleep() {
+            energy += 20;
+            if (energy > 100) energy = 100;
+            health += 5;
+            if (health > 100) health = 100;
+            happiness -= 5; // Tidur membuat sedikit bosan
+            saveGame();
+            updateDisplay();
+        }
+
+        function reset() {
+            health = 100;
+            happiness = 100;
+            energy = 100;
+            localStorage.clear();
+            updateDisplay();
+        }
+
+        // Dekrementasi otomatis setiap 10 detik
+        setInterval(() => {
+            health -= 5;
+            happiness -= 5;
+            energy -= 5;
+            if (health < 0) health = 0;
+            if (happiness < 0) happiness = 0;
+            if (energy < 0) energy = 0;
+            saveGame();
+            updateDisplay();
+        }, 10000);
+
+        // Load game saat halaman dimuat
+        loadGame();
+    </script>
+</body>
+</html>
